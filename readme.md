@@ -19,13 +19,55 @@ The project uses four PostgreSQL tables:
 - `members` - Library member details
 - `borrowings` - Records of borrowed and returned books
 
+## Table Relationships
+
+```mermaid
+erDiagram
+    AUTHORS ||--o{ BOOKS : writes
+    MEMBERS ||--o{ BORROWINGS : has
+    BOOKS ||--o{ BORROWINGS : appears_in
+```
+
 The SQL file also creates indexes and sample data.
+
+## Indexing and `EXPLAIN ANALYZE`
+
+The attached plans compare a lookup for `members.address = 'Kolkata'` before
+and after creating an index. The table has an `address` column, not a separate
+`city` column.
+
+Create the index and run the same lookup with:
+
+```sql
+CREATE INDEX IF NOT EXISTS idx_address_members ON members(address);
+
+EXPLAIN ANALYZE
+SELECT * FROM members
+WHERE address = 'Kolkata';
+```
+
+Before indexing, PostgreSQL used a sequential scan with an estimated total
+cost of `27.05` and removed 1,042 rows during filtering. The reported execution
+time was `0.159 ms`.
+
+![EXPLAIN ANALYZE plan before indexing](before_indexing.jpeg)
+
+After indexing, PostgreSQL used `idx_address_members` with a bitmap index scan.
+The estimated cost was `4.29..10.05`. The reported execution time was
+`0.180 ms`.
+
+![EXPLAIN ANALYZE plan after indexing](after_indexing.jpeg)
+
+The index lowered the planner's estimated cost and changed the plan to use the
+index, but these screenshots do not show a lower measured execution time. With
+such a small dataset, timings can be noisy; benchmark on representative data
+before drawing conclusions about actual speed.
 
 ## Requirements
 
 Install these tools before starting:
 
-- Python 3
+- Python 3.10 or later
 - PostgreSQL
 - `pip`, the Python package installer
 
