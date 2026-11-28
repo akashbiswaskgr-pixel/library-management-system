@@ -14,7 +14,12 @@ try:
         for key,value in operations.items():
             print(f'{key} : {value}')
 
-        choice = int(input('Enter your choice: '))
+        try:
+            choice = int(input('Enter your choice: '))
+        except ValueError:
+            print('Please enter a number from 1 to 4.')
+            continue
+
         match choice:
             
             case 1:
@@ -49,10 +54,10 @@ try:
 
                 except InvalidName as e:
                     print(e)
-                    conn.rollback
+                    conn.rollback()
 
                 else:
-                    conn.commit
+                    conn.commit()
                     
 
             case 2:
@@ -78,9 +83,9 @@ try:
                             raise DataNotFound('No data found')
                 except DataNotFound as e:
                     print(e)
-                    conn.rollback
+                    conn.rollback()
                 else:
-                    conn.commit
+                    conn.commit()
 
             case 3:
                 try:
@@ -104,9 +109,9 @@ try:
                             raise DataNotFound('No data found')
                 except DataNotFound as e:
                     print(e)
-                    conn.rollback
+                    conn.rollback()
                 else:
-                    conn.commit
+                    conn.commit()
 
 
             case 4:
@@ -131,9 +136,12 @@ try:
                             raise DataNotFound('No members found')
                 except DataNotFound as e:
                     print(e)
-                    conn.rollback
+                    conn.rollback()
                 else:
-                    conn.commit
+                    conn.commit()
+
+            case _:
+                print('Invalid choice. Please enter a number from 1 to 4.')
             
 finally:             
     conn.close()
