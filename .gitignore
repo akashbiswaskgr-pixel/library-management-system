@@ -1,0 +1,4 @@
+__pycache__
+.env
+database_queries.sql
+
