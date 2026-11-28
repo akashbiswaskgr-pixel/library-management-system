@@ -4,7 +4,7 @@ from errors import DataNotFound
 from psycopg2.extras import execute_values
  
 
-def seedUsers():
+def seedUsers() -> None:
     numbers = input('Enter the number of users you want to add: ')
 
     try:
